@@ -4,15 +4,14 @@ use tokio_stream::wrappers::ReceiverStream;
 use tokio::sync::mpsc::{Sender, Receiver};
 use tokio::io::{self, AsyncBufReadExt};
 
+
 pub mod services {
     tonic::include_proto!("services");
 }
 
-use std::path::StripPrefixError;
-
 use services::{payment_service_client::PaymentServiceClient, PaymentRequest,
     transaction_service_client::TransactionServiceClient, TransactionRequest,
-    chat_service_client::ChatServiceClient, ChatMessage};
+    chat_service_client::ChatServiceClient, ChatMessage,};
 
 #[tokio::main]
 async fn main() -> Result<(), Box<dyn std::error::Error>> {
@@ -51,14 +50,13 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
                 user_id: "user_123".to_string(),
                 message: line,
             };
-
+            
             if tx.send(message).await.is_err() {
                 eprintln!("Failed to send message to server.");
                 break;
             }
         }
     });
-
 
     let request = tonic::Request::new(ReceiverStream::new(rx));
     let mut response_stream = client.chat(request).await?.into_inner();
@@ -69,4 +67,3 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
 
     Ok(())
 }
-
